@@ -1,0 +1,586 @@
+/* ====== CSS variables ====== */
+:root {
+  --font-size: 16px;
+  --background: oklch(0.145 0 0); /* dark background */
+  --foreground: oklch(0.985 0 0); /* light text */
+  --card: oklch(0.145 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.985 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --border: oklch(0.269 0 0);
+  --ring: oklch(0.439 0 0);
+  --radius: 0.625rem;
+
+  /* like orange accent (converted to usable hex fallback) */
+  --cr-orange: #ff7b00;
+  --cr-orange-bright: #ff9933;
+  --muted-hex: #8b8b8b;
+}
+
+/* Fallback colors for browsers that don't support oklch */
+:root {
+  --background-fallback: #0f0f10;
+  --foreground-fallback: #ffffff;
+}
+
+/* ====== Global reset and base ====== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: var(--font-size);
+}
+
+body {
+  background: var(--background-fallback);
+  color: var(--foreground-fallback);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+/* Simple utility container */
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+/* Links */
+a { color: inherit; text-decoration: none; }
+
+/* Focus rings for accessibility */
+:focus {
+  outline: 3px solid rgba(255,123,0,0.15);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ====== Navbar ====== */
+header.app-navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  z-index: 120;
+}
+
+header.app-navbar .brand {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--cr-orange);
+  margin-right: 1.25rem;
+}
+
+header.app-navbar nav {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+header.app-navbar nav a {
+  color: #d1d1d1;
+  font-size: 1rem;
+  padding: 8px 10px;
+  border-radius: 8px;
+  transition: color .15s ease, transform .15s ease, background .15s ease;
+}
+
+header.app-navbar nav a:hover {
+  color: var(--cr-orange);
+  transform: translateY(-1px);
+  background: rgba(255,123,0,0.03);
+}
+
+/* push content down from fixed navbar */
+main.app-main {
+  margin-top: 80px;
+  min-height: calc(100vh - 80px);
+}
+
+/* ====== If used in HomeView ====== */
+.home-hero {
+  width: 100%;
+  height: 340px;
+  background-size: cover;
+  background-position: center;
+  border-bottom: 2px solid var(--cr-orange);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+}
+
+.home-hero .hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.0), rgba(0,0,0,0.9));
+}
+
+.home-hero .hero-content {
+  position: relative;
+  padding: 1.5rem;
+  color: var(--foreground-fallback);
+}
+
+.home-title {
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--cr-orange);
+}
+
+/* ====== Genres list (MoviesView / TvView) ====== */
+.genre-list {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 2rem 0;
+}
+
+.genre-item {
+  background: var(--cr-orange);
+  color: #000;
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+}
+
+.genre-item:hover {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+  background: var(--cr-orange-bright);
+}
+
+.genre-item.active {
+  background: #ffffff;
+  color: #000;
+  border: 2px solid var(--cr-orange);
+  box-shadow: 0 8px 30px rgba(255,123,0,0.08);
+}
+
+/* ====== Movies grid and cards (HomeView/movie lists) ====== */
+.movies-row, .movie-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1rem;
+  align-items: start;
+  width: 100%;
+}
+
+.movie-card {
+  background: var(--card);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease;
+  cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.02);
+}
+
+.movie-card img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  display: block;
+}
+
+.movie-card:hover {
+  transform: translateY(-6px) scale(1.03);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.7), 0 6px 18px rgba(255,123,0,0.06);
+}
+
+/* movie details inside card (if any) */
+.movie-details {
+  padding: 0.6rem 0.7rem;
+  color: var(--foreground-fallback);
+}
+
+.movie-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--foreground-fallback);
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+
+.movie-release-date {
+  font-size: 0.8rem;
+  color: var(--muted-hex);
+}
+
+/* genres shown inside movie cards */
+.movie-genres {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.movie-genres span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(255,123,0,0.1);
+  color: var(--cr-orange);
+  cursor: pointer;
+  transition: background .12s ease, transform .12s ease;
+}
+
+.movie-genres span:hover {
+  background: rgba(255,123,0,0.18);
+  transform: translateY(-2px);
+}
+
+.movie-genres span.active {
+  background: #fff;
+  color: #000;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(255,123,0,0.06);
+}
+
+/* ====== Movie details view ====== */
+.details-wrap {
+  padding: 1.5rem;
+}
+
+.details-main {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+.details-main img {
+  width: 220px;
+  border-radius: 10px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+}
+
+.details-info h1 {
+  margin: 0 0 0.5rem 0;
+  font-size: 1.9rem;
+  color: var(--cr-orange);
+}
+
+.details-info p {
+  color: var(--foreground-fallback);
+  margin-bottom: 0.6rem;
+}
+
+/* production companies row */
+.companies {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  margin-top: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.companies img {
+  height: 40px;
+  object-fit: contain;
+  background: #fff;
+  padding: 6px;
+  border-radius: 6px;
+}
+
+/* ====== Footer ====== */
+.footer {
+  margin-top: 2.5rem;
+  padding: 2.5rem 1rem;
+  background: rgba(0,0,0,0.6);
+  border-top: 1px solid rgba(255,255,255,0.03);
+  color: #bdbdbd;
+  text-align: center;
+}
+
+/* ====== Responsive tweaks ====== */
+@media (max-width: 900px) {
+  .movie-card img { height: 220px; }
+  .home-hero { height: 260px; }
+  header.app-navbar { height: 56px; }
+  main.app-main { margin-top: 72px; }
+}
+
+@media (max-width: 480px) {
+  .movie-card img { height: 200px; }
+  .movie-list { grid-template-columns: repeat(2, 1fr); }
+  .genre-list { gap: 8px; }
+  .home-title { font-size: 1.6rem; }
+}
+/************* CRUNCHYROLL — CARROSSEL MODERNO *************/
+
+/* container geral */
+.carousel-section {
+  margin-top: 2.5rem;
+}
+
+/* título */
+.carousel-title {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 1rem;
+  padding-left: 4px;
+}
+
+/* container com setas */
+.carousel-container {
+  position: relative;
+  width: 100%;
+}
+
+/* BOTÕES DAS SETAS */
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+
+  font-size: 2rem;
+  font-weight: 900;
+
+  background: rgba(0,0,0,0.7);
+  color: white;
+  border: none;
+
+  width: 48px;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+/* esquerda e direita */
+.carousel-btn.left { left: 0; }
+.carousel-btn.right { right: 0; }
+
+/* aparece ao passar mouse */
+.carousel-container:hover .carousel-btn {
+  opacity: 1;
+}
+
+/* faixa horizontal */
+.carousel-track {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+
+  padding: 8px 0;
+  scrollbar-width: none;
+}
+
+.carousel-track::-webkit-scrollbar {
+  display: none;
+}
+
+/* CARD DO FILME */
+.carousel-card {
+  min-width: 180px;
+  max-width: 180px;
+
+  background: #121212;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+
+  transition: transform .2s ease, box-shadow .2s ease;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+/* poster */
+.carousel-card img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  display: block;
+}
+
+.carousel-card:hover {
+  transform: translateY(-6px) scale(1.04);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.7);
+}
+/* HERO (estilo Crunchyroll React) */
+.home-hero {
+  position: relative;
+  height: 70vh;
+  min-height: 440px;
+  width: 100%;
+  background-size: cover;
+  background-position: top center;
+  border-bottom: 2px solid var(--cr-orange);
+}
+
+.home-hero .hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(0,0,0,1), rgba(0,0,0,0.4), transparent);
+}
+
+.hero-content {
+  position: relative;
+  top: 50%;
+  transform: translateY(-10%);
+  max-width: 600px;
+}
+
+.hero-desc {
+  margin-top: 12px;
+  color: #cccccc !important;
+  font-size: 1rem;
+}
+
+.carousel-track {
+  flex-direction: row !important;
+}
+/* ========== HERO ULTRA PREMIUM (Crunchyroll Style) ========== */
+.hero-wrapper {
+  width: 100%;
+  height: 70vh;
+  min-height: 480px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid var(--cr-orange);
+  overflow: hidden;
+}
+
+/* Degradê lateral */
+.hero-layer-right {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.85), transparent);
+}
+
+/* Degradê inferior */
+.hero-layer-bottom {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent 60%);
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 10;
+  max-width: 700px;
+  padding-left: 3rem;
+  padding-right: 3rem;
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 123, 0, 0.25);
+  border: 1px solid var(--cr-orange);
+  color: var(--cr-orange);
+  font-weight: 600;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+}
+
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+  text-shadow: 0 4px 20px rgba(0,0,0,0.7);
+}
+
+.hero-desc {
+  color: #ddd;
+  font-size: 1.1rem;
+  max-width: 550px;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.hero-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.95rem;
+  color: #bbb;
+  margin-bottom: 1.5rem;
+}
+
+.hero-info span {
+  background: rgba(255,255,255,0.1);
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 0.5rem;
+}
+
+.hero-btn {
+  padding: 0.7rem 1.4rem;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+  font-size: 1rem;
+}
+
+.hero-btn-play {
+  background: var(--cr-orange);
+  color: #000;
+}
+
+.hero-btn-play:hover {
+  background: var(--cr-orange-bright);
+}
+
+.hero-btn-list {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.hero-btn-list:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+.hero-btn-info {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+.hero-btn-info:hover {
+  background: rgba(255,255,255,0.2);
+}
